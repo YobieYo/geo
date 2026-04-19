@@ -1,0 +1,251 @@
+:root {
+  --bg-1: #0f172a;
+  --bg-2: #1f2937;
+  --card: #101827cc;
+  --line: #89b4ff55;
+  --text: #f8fafc;
+  --muted: #bfdbfe;
+  --accent: #34d399;
+  --accent-2: #f59e0b;
+  --danger: #fb7185;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: "Manrope", sans-serif;
+  background: radial-gradient(circle at 20% 10%, #1e3a8a 0%, transparent 30%),
+    radial-gradient(circle at 80% 90%, #0f766e 0%, transparent 35%),
+    linear-gradient(135deg, var(--bg-1), var(--bg-2));
+  overflow-x: hidden;
+}
+
+.aurora {
+  position: fixed;
+  inset: auto;
+  width: 42vw;
+  height: 42vw;
+  border-radius: 50%;
+  filter: blur(55px);
+  opacity: 0.2;
+  pointer-events: none;
+  animation: float 14s ease-in-out infinite;
+}
+
+.aurora-a {
+  top: -10vw;
+  right: -8vw;
+  background: #22d3ee;
+}
+
+.aurora-b {
+  bottom: -14vw;
+  left: -10vw;
+  background: #f97316;
+  animation-delay: 3s;
+}
+
+.shell {
+  width: min(1100px, 94vw);
+  margin: 2.2rem auto;
+  position: relative;
+}
+
+.top {
+  text-align: center;
+  margin-bottom: 1.4rem;
+  animation: reveal 500ms ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Russo One", sans-serif;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.6rem;
+}
+
+.top p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem;
+  backdrop-filter: blur(8px);
+  margin-bottom: 1rem;
+  box-shadow: 0 16px 36px #02061766;
+  animation: reveal 450ms ease both;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid #93c5fd4d;
+  background: #0f172a;
+  color: var(--text);
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+}
+
+.btn {
+  cursor: pointer;
+  border-color: #bef26455;
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  background: #1e293b;
+}
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--accent), #10b981);
+  color: #052e16;
+  font-weight: 800;
+  border-color: #bbf7d0aa;
+}
+
+.hidden {
+  display: none;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.list li {
+  background: #0b1120;
+  border: 1px solid #94a3b84d;
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.lobby-head,
+.game-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.timer {
+  width: 64px;
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 800;
+  border: 1px solid #fcd34d66;
+  border-radius: 12px;
+  padding: 0.35rem 0.4rem;
+  background: #451a03aa;
+}
+
+.pano-wrap {
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 0.8rem;
+  border: 1px solid #93c5fd4d;
+}
+
+#panorama {
+  width: 100%;
+  height: 47vh;
+  min-height: 280px;
+  background: #020617;
+}
+
+.map-panel {
+  margin-top: 0.7rem;
+}
+
+#guessMap {
+  height: 330px;
+  border-radius: 12px;
+  border: 1px solid #93c5fd66;
+}
+
+.actions {
+  margin-top: 0.7rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  background: #0b1120;
+  border: 1px solid #fda4af80;
+  border-radius: 9px;
+  padding: 0.55rem 0.75rem;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(28px) scale(1.08);
+  }
+}
+
+@media (max-width: 920px) {
+  .grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+  }
+
+  #panorama {
+    height: 34vh;
+  }
+}

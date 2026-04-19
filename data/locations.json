@@ -1,0 +1,44 @@
+[
+  {
+    "title": "ALMA Plateau, Chile",
+    "hint": "High-altitude desert observatory region in South America",
+    "panoramaUrl": "https://pannellum.org/images/alma.jpg",
+    "imageUrl": "https://pannellum.org/images/alma.jpg",
+    "coordinates": { "lat": -23.029, "lng": -67.753 }
+  },
+  {
+    "title": "Cerro Toco, Chile",
+    "hint": "Volcanic landscape near the Atacama Desert",
+    "panoramaUrl": "https://pannellum.org/images/cerro-toco-0.jpg",
+    "imageUrl": "https://pannellum.org/images/cerro-toco-0.jpg",
+    "coordinates": { "lat": -22.958, "lng": -67.787 }
+  },
+  {
+    "title": "Tocopilla Coast, Chile",
+    "hint": "Pacific coast city in northern Chile",
+    "panoramaUrl": "https://pannellum.org/images/tocopilla.jpg",
+    "imageUrl": "https://pannellum.org/images/tocopilla.jpg",
+    "coordinates": { "lat": -22.091, "lng": -70.198 }
+  },
+  {
+    "title": "Mason Circle, USA",
+    "hint": "Historic estate grounds in the eastern United States",
+    "panoramaUrl": "https://pannellum.org/images/from-tree.jpg",
+    "imageUrl": "https://pannellum.org/images/from-tree.jpg",
+    "coordinates": { "lat": 39.324, "lng": -76.619 }
+  },
+  {
+    "title": "Spring House, USA",
+    "hint": "Old stone building in a green park setting",
+    "panoramaUrl": "https://pannellum.org/images/bma-0.jpg",
+    "imageUrl": "https://pannellum.org/images/bma-0.jpg",
+    "coordinates": { "lat": 39.323, "lng": -76.621 }
+  },
+  {
+    "title": "Andean Ridge, Chile",
+    "hint": "Dry mountain plateau with wide horizon",
+    "panoramaUrl": "https://pannellum.org/images/cerro-toco-0.jpg",
+    "imageUrl": "https://pannellum.org/images/cerro-toco-0.jpg",
+    "coordinates": { "lat": -22.97, "lng": -67.81 }
+  }
+]

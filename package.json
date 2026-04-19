@@ -1,0 +1,22 @@
+{
+  "name": "geolan",
+  "version": "0.1.0",
+  "description": "Local network GeoGuessr-style party game",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "keywords": [
+    "geoguessr",
+    "lan",
+    "multiplayer",
+    "socket.io"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

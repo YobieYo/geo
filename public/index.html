@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GeoLAN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+
+    <main class="shell">
+      <header class="top">
+        <h1>GeoLAN</h1>
+        <p>Локальный мультиплеер в стиле GeoGuessr</p>
+      </header>
+
+      <section id="setup" class="card">
+        <div class="grid-two">
+          <div>
+            <h2>Создать комнату</h2>
+            <label>
+              Ник
+              <input id="createName" type="text" maxlength="24" placeholder="Например, Max" />
+            </label>
+            <label>
+              Раундов
+              <select id="roundCount">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="7">7</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+            <button id="createBtn" class="btn btn-primary">Создать</button>
+          </div>
+
+          <div>
+            <h2>Подключиться</h2>
+            <label>
+              Ник
+              <input id="joinName" type="text" maxlength="24" placeholder="Например, Friend1" />
+            </label>
+            <label>
+              Код комнаты
+              <input id="joinCode" type="text" maxlength="5" placeholder="ABCDE" />
+            </label>
+            <button id="joinBtn" class="btn">Войти</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="lobby" class="card hidden">
+        <div class="lobby-head">
+          <h2>Комната <span id="roomCodeLabel">-----</span></h2>
+          <button id="copyCodeBtn" class="btn">Копировать код</button>
+        </div>
+        <div class="grid-two">
+          <div>
+            <h3>Игроки</h3>
+            <ul id="playersList" class="list"></ul>
+          </div>
+          <div>
+            <h3>Управление</h3>
+            <p id="hostHint" class="muted">Только хост может начать игру.</p>
+            <button id="startBtn" class="btn btn-primary" disabled>Начать игру</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="game" class="card hidden">
+        <div class="game-head">
+          <h2 id="roundLabel">Раунд 1 / 5</h2>
+          <div id="timer" class="timer">45</div>
+        </div>
+        <p id="hintLabel" class="muted">Подсказка: ...</p>
+        <div class="pano-wrap">
+          <div id="panorama"></div>
+        </div>
+
+        <div class="map-panel">
+          <div id="guessMap"></div>
+          <div class="actions">
+            <button id="guessBtn" class="btn btn-primary" disabled>Отправить точку</button>
+            <button id="nextRoundBtn" class="btn hidden">Следующий раунд</button>
+            <button id="restartBtn" class="btn hidden">Новая игра</button>
+          </div>
+        </div>
+
+        <section class="results">
+          <h3>Результаты</h3>
+          <ul id="resultsList" class="list"></ul>
+        </section>
+      </section>
+
+      <p id="message" class="toast hidden"></p>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
