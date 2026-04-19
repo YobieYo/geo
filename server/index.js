@@ -110,11 +110,21 @@ function startRound(room) {
   room.currentGuesses = new Map();
   room.status = "in_round";
 
+  const streetViewPoint = location.streetView || location.coordinates;
+  const heading = Number.isFinite(streetViewPoint.heading)
+    ? streetViewPoint.heading
+    : Math.floor(Math.random() * 360);
+  const pitch = Number.isFinite(streetViewPoint.pitch) ? streetViewPoint.pitch : 0;
+
   io.to(room.code).emit("round_started", {
     round: room.round,
     maxRounds: room.maxRounds,
-    panoramaUrl: location.panoramaUrl,
-    imageUrl: location.imageUrl,
+    streetView: {
+      lat: streetViewPoint.lat,
+      lng: streetViewPoint.lng,
+      heading,
+      pitch,
+    },
     hint: location.hint,
     roundTimeMs: ROUND_TIME_MS,
   });
@@ -145,6 +155,7 @@ function finishRound(room) {
         name: player.name,
         points: 0,
         distanceKm: null,
+        guess: null,
       });
       return;
     }
@@ -158,6 +169,7 @@ function finishRound(room) {
       name: player.name,
       points,
       distanceKm: Number(distanceKm.toFixed(1)),
+      guess,
     });
   });
 

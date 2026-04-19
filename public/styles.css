@@ -174,17 +174,33 @@ button {
 }
 
 .pano-wrap {
+  position: relative;
   border-radius: 14px;
   overflow: hidden;
   margin-bottom: 0.8rem;
   border: 1px solid #93c5fd4d;
 }
 
-#panorama {
+#streetViewFrame {
   width: 100%;
   height: 47vh;
   min-height: 280px;
   background: #020617;
+  border: 0;
+  display: block;
+}
+
+.sv-privacy-mask {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 180px;
+  height: 66px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #0f172a, #111827);
+  border: 1px solid #334155;
+  pointer-events: none;
+  z-index: 5;
 }
 
 .map-panel {
@@ -245,7 +261,7 @@ button {
     grid-template-columns: 1fr;
   }
 
-  #panorama {
+  #streetViewFrame {
     height: 34vh;
   }
 }

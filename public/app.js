@@ -21,7 +21,7 @@ const playersList = document.getElementById("playersList");
 const roundLabel = document.getElementById("roundLabel");
 const timerLabel = document.getElementById("timer");
 const hintLabel = document.getElementById("hintLabel");
-const panoramaContainer = document.getElementById("panorama");
+const streetViewFrame = document.getElementById("streetViewFrame");
 const guessBtn = document.getElementById("guessBtn");
 const nextRoundBtn = document.getElementById("nextRoundBtn");
 const restartBtn = document.getElementById("restartBtn");
@@ -31,13 +31,13 @@ const messageEl = document.getElementById("message");
 let map;
 let selectedMarker;
 let revealMarker;
+let missLine;
 let selectedGuess = null;
 let mySocketId = null;
 let roomCode = null;
 let isHost = false;
 let currentRoomState = null;
 let roundTimer = null;
-let panoramaViewer = null;
 
 function resizeMapSoon() {
   if (!map) {
@@ -49,28 +49,38 @@ function resizeMapSoon() {
   setTimeout(() => map.invalidateSize(), 300);
 }
 
-function setPanorama(panoramaUrl) {
-  if (panoramaViewer && typeof panoramaViewer.destroy === "function") {
-    panoramaViewer.destroy();
-  }
-
-  if (!panoramaUrl) {
-    panoramaContainer.innerHTML = "";
-    panoramaContainer.textContent = "Панорама недоступна для этой локации.";
-    panoramaViewer = null;
+function setStreetView(streetView) {
+  if (!streetView || typeof streetView.lat !== "number" || typeof streetView.lng !== "number") {
+    streetViewFrame.src = "about:blank";
     return;
   }
 
-  panoramaContainer.innerHTML = "";
-  panoramaViewer = pannellum.viewer("panorama", {
-    type: "equirectangular",
-    panorama: panoramaUrl,
-    autoLoad: true,
-    showZoomCtrl: true,
-    showFullscreenCtrl: true,
-    compass: false,
-    hfov: 100,
-  });
+  const heading = Number.isFinite(streetView.heading) ? streetView.heading : 0;
+  const pitch = Number.isFinite(streetView.pitch) ? streetView.pitch : 0;
+  const url =
+    "https://www.google.com/maps?q=&layer=c" +
+    `&cbll=${streetView.lat},${streetView.lng}` +
+    `&cbp=12,${heading},0,${pitch},0` +
+    "&z=1&output=svembed";
+  streetViewFrame.src = url;
+}
+
+function normalizeLngDelta(fromLng, toLng) {
+  let adjusted = toLng;
+  while (adjusted - fromLng > 180) {
+    adjusted -= 360;
+  }
+  while (adjusted - fromLng < -180) {
+    adjusted += 360;
+  }
+  return adjusted;
+}
+
+function getShortestLinePoints(guess, actual) {
+  const guessPoint = [guess.lat, guess.lng];
+  const adjustedActualLng = normalizeLngDelta(guess.lng, actual.lng);
+  const actualPoint = [actual.lat, adjustedActualLng];
+  return { guessPoint, actualPoint };
 }
 
 function ensureMap() {
@@ -121,6 +131,10 @@ function resetGuessState() {
   if (revealMarker) {
     revealMarker.remove();
     revealMarker = null;
+  }
+  if (missLine) {
+    missLine.remove();
+    missLine = null;
   }
 }
 
@@ -265,13 +279,13 @@ socket.on("room_state", (state) => {
   renderRoomState(state);
 });
 
-socket.on("round_started", ({ round, maxRounds, panoramaUrl, hint, roundTimeMs }) => {
+socket.on("round_started", ({ round, maxRounds, streetView, hint, roundTimeMs }) => {
   ensureMap();
   resetGuessState();
 
   roundLabel.textContent = `Раунд ${round} / ${maxRounds}`;
   hintLabel.textContent = `Подсказка: ${hint}`;
-  setPanorama(panoramaUrl);
+  setStreetView(streetView);
   resultsList.innerHTML = "";
 
   nextRoundBtn.classList.add("hidden");
@@ -300,6 +314,24 @@ socket.on("round_results", ({ actual, results }) => {
     .addTo(map)
     .bindPopup(`Точка: ${actual.title}`)
     .openPopup();
+
+  const myRow = results.find((row) => row.socketId === mySocketId);
+  if (myRow && myRow.guess) {
+    const { guessPoint, actualPoint } = getShortestLinePoints(myRow.guess, actual);
+
+    missLine = L.polyline(
+      [guessPoint, actualPoint],
+      {
+        color: "#fb7185",
+        weight: 3,
+        opacity: 0.9,
+        dashArray: "8 6",
+      }
+    ).addTo(map);
+
+    const bounds = L.latLngBounds(guessPoint, actualPoint);
+    map.fitBounds(bounds.pad(0.4));
+  }
 
   resultsList.innerHTML = "";
   results
