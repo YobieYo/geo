@@ -6,6 +6,7 @@ const { Server } = require("socket.io");
 
 const PORT = process.env.PORT || 3000;
 const MAPILLARY_TOKEN = process.env.MAPILLARY_TOKEN || "";
+const PANORAMA_PROVIDER = (process.env.PANORAMA_PROVIDER || "google").toLowerCase();
 const MAPILLARY_SEARCH_RADIUS_M = 1000;
 const ROUND_TIME_MS = 45_000;
 const DEFAULT_ROUNDS = 5;
@@ -149,6 +150,7 @@ async function startRound(room) {
       pitch,
     },
     mapillaryImageId,
+    panoramaProvider: PANORAMA_PROVIDER,
     hint: location.hint,
     roundTimeMs: ROUND_TIME_MS,
   });
