@@ -5,6 +5,8 @@ const express = require("express");
 const { Server } = require("socket.io");
 
 const PORT = process.env.PORT || 3000;
+const MAPILLARY_TOKEN = process.env.MAPILLARY_TOKEN || "";
+const MAPILLARY_SEARCH_RADIUS_M = 1000;
 const ROUND_TIME_MS = 45_000;
 const DEFAULT_ROUNDS = 5;
 const MAX_CODE_ATTEMPTS = 30;
@@ -20,6 +22,25 @@ const locations = JSON.parse(fs.readFileSync(locationsPath, "utf8"));
 
 if (!Array.isArray(locations) || locations.length < 5) {
   throw new Error("Need at least 5 locations in data/locations.json");
+}
+
+async function findMapillaryImageId(lat, lng) {
+  if (!MAPILLARY_TOKEN) return null;
+  try {
+    const url =
+      `https://graph.mapillary.com/images?fields=id` +
+      `&closeto=${lng},${lat}` +
+      `&radius=${MAPILLARY_SEARCH_RADIUS_M}` +
+      `&limit=1`;
+    const res = await fetch(url, {
+      headers: { Authorization: `OAuth ${MAPILLARY_TOKEN}` },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.data?.[0]?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 const rooms = new Map();
@@ -101,7 +122,7 @@ function activePlayers(room) {
   return Array.from(room.players.values()).filter((player) => player.connected);
 }
 
-function startRound(room) {
+async function startRound(room) {
   clearRoundTimer(room);
 
   const { index, location } = pickRandomLocation(room.usedLocationIndexes);
@@ -116,6 +137,8 @@ function startRound(room) {
     : Math.floor(Math.random() * 360);
   const pitch = Number.isFinite(streetViewPoint.pitch) ? streetViewPoint.pitch : 0;
 
+  const mapillaryImageId = await findMapillaryImageId(streetViewPoint.lat, streetViewPoint.lng);
+
   io.to(room.code).emit("round_started", {
     round: room.round,
     maxRounds: room.maxRounds,
@@ -125,6 +148,7 @@ function startRound(room) {
       heading,
       pitch,
     },
+    mapillaryImageId,
     hint: location.hint,
     roundTimeMs: ROUND_TIME_MS,
   });
@@ -335,7 +359,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    startRound(room);
+    startRound(room).catch(console.error);
   });
 
   socket.on("submit_guess", ({ roomCode, lat, lng }) => {
@@ -373,7 +397,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    startRound(room);
+    startRound(room).catch(console.error);
   });
 
   socket.on("restart_game", ({ roomCode }) => {
