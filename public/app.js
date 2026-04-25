@@ -49,7 +49,12 @@ function resizeMapSoon() {
   setTimeout(() => map.invalidateSize(), 300);
 }
 
-function setStreetView(streetView) {
+function setStreetView(streetView, mapillaryImageId) {
+  if (mapillaryImageId && /^\d+$/.test(String(mapillaryImageId))) {
+    streetViewFrame.src = `https://www.mapillary.com/embed?image_key=${mapillaryImageId}`;
+    return;
+  }
+
   if (!streetView || typeof streetView.lat !== "number" || typeof streetView.lng !== "number") {
     streetViewFrame.src = "about:blank";
     return;
@@ -279,13 +284,13 @@ socket.on("room_state", (state) => {
   renderRoomState(state);
 });
 
-socket.on("round_started", ({ round, maxRounds, streetView, hint, roundTimeMs }) => {
+socket.on("round_started", ({ round, maxRounds, streetView, hint, roundTimeMs, mapillaryImageId }) => {
   ensureMap();
   resetGuessState();
 
   roundLabel.textContent = `Раунд ${round} / ${maxRounds}`;
   hintLabel.textContent = `Подсказка: ${hint}`;
-  setStreetView(streetView);
+  setStreetView(streetView, mapillaryImageId);
   resultsList.innerHTML = "";
 
   nextRoundBtn.classList.add("hidden");
