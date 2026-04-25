@@ -49,7 +49,7 @@ function resizeMapSoon() {
   setTimeout(() => map.invalidateSize(), 300);
 }
 
-function setStreetView(streetView, mapillaryImageId) {
+function setStreetView(streetView, mapillaryImageId, panoramaProvider) {
   if (mapillaryImageId && /^\d+$/.test(String(mapillaryImageId))) {
     streetViewFrame.src = `https://www.mapillary.com/embed?image_key=${mapillaryImageId}`;
     return;
@@ -62,6 +62,19 @@ function setStreetView(streetView, mapillaryImageId) {
 
   const heading = Number.isFinite(streetView.heading) ? streetView.heading : 0;
   const pitch = Number.isFinite(streetView.pitch) ? streetView.pitch : 0;
+
+  if (panoramaProvider === "yandex") {
+    const url =
+      "https://yandex.ru/maps/?" +
+      `panorama[point]=${streetView.lng},${streetView.lat}` +
+      `&panorama[direction]=${heading},${pitch}` +
+      "&panorama[full]=true" +
+      "&l=stv" +
+      "&output=embed";
+    streetViewFrame.src = url;
+    return;
+  }
+
   const url =
     "https://www.google.com/maps?q=&layer=c" +
     `&cbll=${streetView.lat},${streetView.lng}` +
@@ -284,13 +297,13 @@ socket.on("room_state", (state) => {
   renderRoomState(state);
 });
 
-socket.on("round_started", ({ round, maxRounds, streetView, hint, roundTimeMs, mapillaryImageId }) => {
+socket.on("round_started", ({ round, maxRounds, streetView, hint, roundTimeMs, mapillaryImageId, panoramaProvider }) => {
   ensureMap();
   resetGuessState();
 
   roundLabel.textContent = `Раунд ${round} / ${maxRounds}`;
   hintLabel.textContent = `Подсказка: ${hint}`;
-  setStreetView(streetView, mapillaryImageId);
+  setStreetView(streetView, mapillaryImageId, panoramaProvider);
   resultsList.innerHTML = "";
 
   nextRoundBtn.classList.add("hidden");
